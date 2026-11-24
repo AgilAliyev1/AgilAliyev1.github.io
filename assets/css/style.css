@@ -262,6 +262,8 @@ input[type="range"] { flex: 1; accent-color: var(--accent); }
 .edu ul.course { list-style: none; margin: 0 0 28px; padding: 0; }
 .edu ul.course li { padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 15px; display: flex; justify-content: space-between; gap: 12px; }
 .edu ul.course li .mono { color: var(--muted); white-space: nowrap; }
+.edu ul.course li .sub { color: var(--muted); font-size: 13px; }
+.edu ul.course li a.mono:hover { color: var(--accent); }
 
 /* Contact */
 .contact-big { grid-column: 1 / 9; margin: 0; font-family: var(--f-serif); font-weight: 400; font-size: clamp(52px, 9vw, 140px); line-height: .92; letter-spacing: -.02em; }

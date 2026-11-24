@@ -21,6 +21,7 @@ Double-click `index.html`, or for the most accurate result run a tiny local serv
     assets/js/main.js          crypto experiments, easter eggs, clock
     assets/cv/                 Agil_Aliyev_CV.pdf
     assets/reports/            VulnSocial report (redacted)
+    assets/certs/              volunteering certificates
     assets/img/                screenshots go here
     robots.txt                 easter egg -> /vault/
     vault/index.html           hidden flag page
