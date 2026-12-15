@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Research: Vulnerability & Crypto Reporting — Agil Aliyev</title>
-<meta name="description" content="In-progress research: a lightweight tool for network vulnerability and cryptographic configuration reporting in small organisations.">
+<title>AgBox: Vulnerability & Crypto Reporting Research — Agil Aliyev</title>
+<meta name="description" content="Research: AgBox, a lightweight open-source tool for network vulnerability and cryptographic configuration reporting in small organisations.">
 <meta name="theme-color" content="#f1efe9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121211'/%3E%3Ccircle cx='23' cy='23' r='3.2' fill='%233f8a68'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,36 +28,41 @@
 <section class="doc-head">
   <div class="wrap grid">
     <div class="crumbs mono"><a href="../index.html">index</a><span>/</span><a href="../index.html#work">work</a><span>/</span><span>R-92</span></div>
-    <h1 class="doc-title">Scanner <em>research</em></h1>
-    <dl class="meta"><dt>Record</dt><dd>R-92</dd><dt>Course</dt><dd>NS&amp;C, ADA</dd><dt>Team</dt><dd>3 students</dd><dt>Status</dt><dd><span class="status wip">in progress</span></dd></dl>
-    <p class="doc-lede">A lightweight tool for network vulnerability and cryptographic configuration reporting in small organisations. The goal is a report a small team can act on, ordered by what attackers actually exploit.</p>
+    <h1 class="doc-title">AgBox <em>research</em></h1>
+    <dl class="meta"><dt>Record</dt><dd>R-92</dd><dt>Course</dt><dd>NS&amp;C, ADA</dd><dt>Team</dt><dd>3 students</dd><dt>Status</dt><dd><span class="status">complete</span></dd></dl>
+    <p class="doc-lede">AgBox is a lightweight, open-source scanner for small organisations. One command takes a list of hosts to a single HTML report that combines CVE matching, TLS and SSH auditing and configuration checks, ranked by what attackers actually exploit.</p>
   </div>
 </section>
 <div class="doc-body"><div class="wrap grid">
-<div class="doc-sec" style="border-top:0;padding-top:0"><span class="label">notice</span><div class="content"><p class="mono" style="color:var(--accent);margin:0">This project is in progress. The problem is formulated and the method is designed. Implementation and evaluation are under way, so there are no results on this page yet.</p></div></div><section class="doc-sec reveal" aria-labelledby="s1">
+<section class="doc-sec reveal" aria-labelledby="s1" style="border-top:0;padding-top:0">
   <span class="label">0x01 · problem</span>
   <div class="content"><h2 id="s1">Problem</h2><p>Exploiting known vulnerabilities is now one of the most common ways attackers get in, and organisations struggle to patch even the critical ones that are known to be exploited. Full scanners such as OpenVAS are hard to configure. Lighter open-source tools each cover part of the job: some match services to CVEs but don't check cryptography, others audit TLS and SSH but don't match CVEs.</p><p>Most tools also rank findings by CVSS severity, which measures how damaging a flaw would be, not how likely it is to be exploited.</p></div>
-  <aside class="margin">Scope: one IPv4 segment the organisation owns and is authorised to scan.</aside>
+  <aside class="margin">Scope: one IPv4 segment the organisation owns and is authorised to scan. AgBox refuses any target outside that range before sending a packet.</aside>
 </section>
 <section class="doc-sec reveal" aria-labelledby="s2">
-  <span class="label">0x02 · objectives</span>
-  <div class="content"><h2 id="s2">Objectives</h2><ol class="steps"><li>Discover live hosts, open ports and service versions on a target network.</li><li>Match services to known CVEs through the NIST National Vulnerability Database.</li><li>Check TLS and SSH for deprecated protocols, weak ciphers, weak key exchange and bad certificates.</li><li>Rank every finding and give a concrete fix for each one.</li><li>Generate a readable report, and compare accuracy and speed with OpenVAS on the same lab.</li></ol></div>
+  <span class="label">0x02 · tool</span>
+  <div class="content"><h2 id="s2">What a scan does</h2><ol class="steps"><li>Checks every target against the authorised range in the scan profile.</li><li>Finds live hosts, open ports and service versions with Nmap.</li><li>Matches versions to CVEs from a local snapshot of NVD, EPSS and CISA KEV, so the scan itself makes no online lookups.</li><li>Applies 11 cryptographic rules to TLS (through SSLyze) and SSH (own key-exchange parser): old protocols, weak ciphers, small DH groups, weak or expired certificates and weak SSH algorithms.</li><li>Runs safe configuration checks: anonymous FTP, open Telnet and a short list of default logins, capped at three attempts per service.</li><li>Probes every host again afterwards to confirm no service was disrupted, then writes the ranked HTML report with a fix for each finding.</li></ol><ul class="tags" style="margin-top:18px"><li>Python</li><li>Nmap</li><li>SSLyze</li><li>NVD</li><li>EPSS</li><li>CISA KEV</li><li>HTML report</li></ul></div>
   <aside class="margin"></aside>
 </section>
 <section class="doc-sec reveal" aria-labelledby="s3">
   <span class="label">0x03 · model</span>
-  <div class="content"><h2 id="s3">Ranking model</h2><p class="formula" style="text-align:left">r<sub>f</sub>(<span class="lam">λ</span>) = <span class="lam">λ</span>ĉ<sub>f</sub> + (1 − <span class="lam">λ</span>) e<sub>f</sub></p><p>Each CVE finding gets a risk score that blends its normalised CVSS severity ĉ with its EPSS exploitation probability e. Setting λ = 1 reproduces the CVSS-only ranking current tools use. The ranking is judged by how high known-exploited (CISA KEV) findings appear, measured as average precision.</p><p>The whole design is framed as an optimisation over scan configuration and λ, under three hard limits: at most 10% false discoveries, no slower than OpenVAS, and no service disrupted during a scan.</p></div>
-  <aside class="margin">Cryptographic findings have no CVSS or EPSS value, so their level comes directly from the rule they break (NIST SP 800-52 Rev. 2, IETF deprecations of TLS 1.0/1.1 and RC4).</aside>
+  <div class="content"><h2 id="s3">Ranking model</h2><p class="formula" style="text-align:left">r<sub>f</sub>(<span class="lam">λ</span>) = <span class="lam">λ</span>ĉ<sub>f</sub> + (1 − <span class="lam">λ</span>) e<sub>f</sub></p><p>Each CVE finding gets a risk score that blends its normalised CVSS severity ĉ with its EPSS exploitation probability e. Setting λ = 1 reproduces the CVSS-only ranking current tools use. λ is chosen on 68,291 validation CVEs from 2023 and 2024 by how high the known-exploited (KEV) ones rank, measured as average precision (AP<sub>KEV</sub>).</p></div>
+  <aside class="margin">Cryptographic and configuration findings have no CVSS or EPSS value, so their level comes directly from the rule they break (NIST SP 800-52 Rev. 2, IETF deprecations of TLS 1.0/1.1 and RC4).</aside>
 </section>
 <section class="doc-sec reveal" aria-labelledby="s4">
-  <span class="label">0x04 · method</span>
-  <div class="content"><h2 id="s4">Method</h2><ul class="tags"><li>Python</li><li>python-nmap</li><li>NVD API</li><li>EPSS</li><li>CISA KEV</li><li>TLS/SSH checks</li><li>HTML/PDF report</li><li>OpenVAS (baseline)</li></ul><ol class="steps" style="margin-top:18px"><li>Isolated host-only lab with intentionally vulnerable machines and one fully patched control host.</li><li>Discovery and version detection with Nmap through python-nmap.</li><li>CVE lookup against a frozen snapshot of NVD, EPSS and KEV data.</li><li>Safe, non-intrusive checks for common misconfigurations and weak cryptography.</li><li>Evaluation against OpenVAS: detection rate, false-discovery rate, ranking quality and scan time.</li></ol></div>
-  <aside class="margin"></aside>
+  <span class="label">0x04 · evaluation</span>
+  <div class="content"><h2 id="s4">Evaluation</h2><p>We tested AgBox in an isolated VirtualBox lab with three hosts: an Ubuntu box with weak TLS and SSH settings planted on purpose, a fully patched control host, and Metasploitable 2. Every finding was checked against a hand-built ground truth, with CVEs confirmed against the installed packages. OpenVAS could not finish its feed import on the lab hardware, so the baselines were built from Nmap with the vulners script, SSLyze and ssh-audit.</p><ol class="steps" style="margin-top:18px"><li><div><strong style="font-weight:500">31 of 31</strong> documented configuration and cryptographic weaknesses found, with no false findings and none of this kind reported on the patched control host.</div></li><li><div><strong style="font-weight:500">7 findings only AgBox reports</strong>: anonymous FTP, Telnet and five default logins. None of the baselines test for these.</div></li><li><div><strong style="font-weight:500">AP<sub>KEV</sub> 0.436 against 0.012</strong>: ranking by EPSS put known-exploited CVEs far higher than CVSS alone.</div></li><li><div><strong style="font-weight:500">264 s median scan</strong> for the whole lab, in line with the Nmap + vulners baseline (289 s), and no service disrupted in five runs.</div></li></ol></div>
+  <aside class="margin">All five runs produced exactly the same findings.</aside>
 </section>
 <section class="doc-sec reveal" aria-labelledby="s5">
-  <span class="label">0x05 · status</span>
-  <div class="content"><h2 id="s5">Status</h2><ul class="tags"><li>✓ topic &amp; team</li><li>✓ problem formulation</li><li style="color:var(--accent);border-color:var(--accent)">● implementation</li><li>○ evaluation</li><li>○ paper</li></ul><p style="margin-top:16px">Results will be added here once the evaluation is finished.</p></div>
+  <span class="label">0x05 · limits</span>
+  <div class="content"><h2 id="s5">What didn't work</h2><p>About half of the CVE matches (51%) were false. Linux distributions backport security fixes without changing the version banner, so a scanner that only sees "OpenSSH 10.2p1" cannot tell a patched server from a vulnerable one. On the fully patched host, 113 of 117 decided CVE matches were false, mostly for this reason. The configuration findings can be acted on directly, but CVE matches need confirming against installed packages.</p><p>Next steps would be an optional authenticated mode that compares installed packages with the distribution's security tracker, a comparison with OpenVAS on adequate hardware, and a pilot in a real small organisation.</p></div>
   <aside class="margin"></aside>
+</section>
+<section class="doc-sec reveal" aria-labelledby="s6">
+  <span class="label">0x06 · code</span>
+  <div class="content"><h2 id="s6">Code and paper</h2><p>The scanner, the evaluation scripts and the full paper are on GitHub. No results are committed, so you can build your own lab and get your own numbers.</p><p style="margin-top:16px"><a class="link-arrow" href="https://github.com/AgilAliyev1/AgBox" target="_blank" rel="noopener">github.com/AgilAliyev1/AgBox <span class="arr" aria-hidden="true">↗</span></a></p><p><a class="link-arrow" href="https://github.com/AgilAliyev1/AgBox/blob/main/paper/AgBox_Research_Paper.pdf" target="_blank" rel="noopener">Read the paper (PDF) <span class="arr" aria-hidden="true">↗</span></a></p><p class="mono" style="color:var(--muted);margin-top:16px">Team: Abulfat Rzayev, Agil Aliyev, Vusal Abbasov.</p></div>
+  <aside class="margin">Only scan systems you own or have written permission to test.</aside>
 </section>
 </div></div>
 </main>
@@ -69,7 +74,7 @@
   <div class="wrap">
     <span class="c1 mono">© <button class="year" type="button" aria-label="Year. Click to change its representation.">2026</button> Agil Aliyev</span>
     <span class="c2 mono fp" data-fingerprint="R-92" role="button" tabindex="0">sha256 …</span>
-    <span class="c3 mono">doc rev. 0.1 · draft</span>
+    <span class="c3 mono">doc rev. 1.0</span>
   </div>
 </footer>
 <div class="whisper" role="status" aria-live="polite"></div>

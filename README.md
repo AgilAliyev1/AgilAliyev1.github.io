@@ -13,7 +13,7 @@ Double-click `index.html`, or for the most accurate result run a tiny local serv
 ## Structure
     index.html                 homepage (hero, about, experience, skills, work, research, lab, education, contact)
     projects/
-      research.html            R-92 research project (marked IN PROGRESS)
+      research.html            R-92 AgBox research project
       cyberarena.html          T-01 AzInTelecom internship task
       vulnsocial.html          T-02 AzInTelecom internship task
       devsecops.html           T-03 AzInTelecom internship task
@@ -40,4 +40,4 @@ Double-click `index.html`, or for the most accurate result run a tiny local serv
 
 ## TODO
 - [ ] Update the CV PDF
-- [ ] Research page: results once evaluation is done
+- [x] Research page: results once evaluation is done

@@ -93,7 +93,7 @@
       <p>I study Information Technologies at ADA University in Baku, and I spend most of my free time on the offensive side of security.</p>
       <p>What draws me to penetration testing is the method behind it. You start with almost nothing, an IP range or a login page, and you build a picture piece by piece: which hosts are alive, what they run, how they talk to each other, and where an assumption was made that doesn't hold.</p>
       <p>My main interests are network analysis, web application security and the reconnaissance work that comes before any exploit. I like reading packet captures as much as I like popping a shell, and I try to write up what I learn so the next attempt is faster.</p>
-      <p>Alongside my studies I'm part of a small team building a lightweight vulnerability and cryptographic-configuration scanner, a research project that is still in progress.</p>
+      <p>Alongside my studies I worked in a small research team that built <a href="projects/research.html" style="border-bottom:1px solid currentColor">AgBox</a>, a lightweight vulnerability and cryptographic-configuration scanner. It's open source and on GitHub.</p>
     </div>
 
     <aside class="about-side reveal">
@@ -234,8 +234,8 @@
     <ul class="plist reveal" aria-labelledby="research-project">
       <li><a href="projects/research.html">
         <span class="pid mono">R-92</span>
-        <span class="ptitle">Scanner <em>research</em></span>
-        <span class="pdesc">Ranking vulnerabilities and weak cryptography by what attackers actually exploit. <span class="status wip">in progress</span></span>
+        <span class="ptitle">AgBox <em>research</em></span>
+        <span class="pdesc">Ranking vulnerabilities and weak cryptography by what attackers actually exploit. <span class="status">open source</span></span>
         <span class="pstack mono">python · nvd · tls/ssh</span>
         <span class="parr" aria-hidden="true">→</span>
       </a></li>
@@ -248,8 +248,8 @@
   <div class="wrap grid">
     <header class="sec-head">
       <button class="hexlabel" data-n="5" data-name="research" type="button" aria-label="Section 5, research"></button>
-      <h2 id="research-h">Current <em>research</em></h2>
-      <span class="aside"><span class="status wip">in progress</span></span>
+      <h2 id="research-h">Research</h2>
+      <span class="aside"><span class="status">complete</span></span>
     </header>
 
     <div class="research reveal">
@@ -262,13 +262,16 @@
       <div class="r-body">
         <h3>A lightweight tool for network vulnerability and cryptographic configuration reporting in small organisations.</h3>
         <p>Small organisations have to find and fix known weaknesses without a dedicated security team. Full scanners are heavy and hard to configure, and lighter tools usually cover only half the job: some match services to CVEs but ignore cryptography, others audit TLS and SSH but don't match CVEs.</p>
-        <p>We're designing a Python tool that does both. It discovers hosts and service versions, matches them to known CVEs, checks TLS and SSH settings against current guidance, and ranks findings so that the vulnerabilities attackers actually exploit come first, not only the ones with the highest severity score.</p>
-        <p class="mono" style="color:var(--muted)">Status: problem formulation done · implementation and evaluation in progress · no results yet.</p>
-        <a class="link-arrow" href="projects/research.html">Read the project notes <span class="arr" aria-hidden="true">→</span></a>
+        <p>We built AgBox, a Python tool that does both. It discovers hosts and service versions, matches them to known CVEs, checks TLS and SSH settings against current guidance, and ranks findings so that the vulnerabilities attackers actually exploit come first, not only the ones with the highest severity score.</p>
+        <p>In a three-host lab it found all 31 documented configuration and cryptographic weaknesses with no false findings, and ranking by EPSS lifted known-exploited CVEs from an AP<sub>KEV</sub> of 0.012 to 0.436. About half of its CVE matches were false, because version banners hide backported fixes.</p>
+        <div class="actions">
+          <a class="link-arrow" href="projects/research.html">Read the project notes <span class="arr" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="https://github.com/AgilAliyev1/AgBox" target="_blank" rel="noopener">Code and paper on GitHub <span class="arr" aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <div class="r-side">
         <p class="formula" aria-label="r sub f of lambda equals lambda times c-hat sub f plus one minus lambda times e sub f">r<sub>f</sub>(<span class="lam">λ</span>) = <span class="lam">λ</span>ĉ<sub>f</sub> + (1 − <span class="lam">λ</span>) e<sub>f</sub></p>
-        <p class="mono" style="color:var(--muted); font-size:11.5px; line-height:1.7">risk = severity (CVSS, normalised) blended with exploitation likelihood (EPSS). λ = 1 is the CVSS-only ranking most tools use today; the question is whether a lower λ puts known-exploited (KEV) findings higher.</p>
+        <p class="mono" style="color:var(--muted); font-size:11.5px; line-height:1.7">risk = severity (CVSS, normalised) blended with exploitation likelihood (EPSS). λ = 1 is the CVSS-only ranking most tools use today. On 68,291 validation CVEs, λ = 0 ranked known-exploited (KEV) CVEs best.</p>
       </div>
     </div>
   </div>
